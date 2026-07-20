@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小红书中的鳌太线：风险叙事主导下的“双重表征”</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #1C2938;
+      --text: #ffffff;
+      --subtext: rgba(203, 213, 225, 0.85);
+      --axis: rgba(203, 213, 225, 0.4);
+      --axis-soft: rgba(203, 213, 225, 0.18);
+
+      --red: #db4126;
+      --red-soft: rgba(219, 65, 38, 0.24);
+
+      --cream: #FBF5DE;
+      --cream-soft: rgba(251, 245, 222, 0.22);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+    }
+
+    .container {
+      width: 1220px;
+      max-width: 96vw;
+      margin: 0 auto;
+      padding: 40px 20px 40px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 28px;
+      line-height: 1.3;
+      margin: 0 0 16px;
+      font-weight: bold;
+      color: var(--text);
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 16px;
+      color: var(--subtext);
+      margin-bottom: 40px;
+      line-height: 1.8;
+    }
+
+    .chart {
+      width: 100%;
+      padding: 0 40px;
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: 120px 1fr 1fr;
+      align-items: center;
+      margin-bottom: 12px;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .header-left {
+      text-align: right;
+      padding-right: 14px;
+    }
+
+    .header-right {
+      padding-left: 14px;
+    }
+
+    /* 💡 悬停交互：聚光灯效果设置 */
+    #rows:hover .row {
+      opacity: 0.35; /* 当鼠标进入图表区时，所有行变暗 */
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 120px 1fr 1fr;
+      align-items: center;
+      min-height: 48px;
+      margin-bottom: 8px;
+      transition: all 0.4s ease; /* 动画过渡 */
+      border-radius: 6px;
+    }
+
+    #rows .row:hover {
+      opacity: 1; /* 当前悬停行恢复并突出 */
+      background-color: rgba(255, 255, 255, 0.04); /* 增加微弱的高光背板 */
+      transform: scale(1.01); /* 非常轻微的放大 */
+    }
+
+    .rank {
+      text-align: center;
+      font-size: 14px;
+      color: var(--subtext);
+      line-height: 1.4;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .row:hover .rank {
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+    }
+
+    .left-side,
+    .right-side {
+      position: relative;
+      height: 36px;
+      display: flex;
+      align-items: center;
+    }
+
+    .left-side {
+      justify-content: flex-end;
+      border-right: 2px solid var(--axis);
+    }
+
+    .right-side {
+      justify-content: flex-start;
+    }
+
+    .bar {
+      height: 24px;
+      border-radius: 3px;
+      transition: all 0.3s ease;
+    }
+
+    .row:hover .bar {
+      filter: brightness(1.2); /* 悬停时柱体提亮 */
+    }
+
+    .bar.green {
+      background: linear-gradient(90deg, var(--cream-soft) 0%, var(--cream) 82%);
+      box-shadow: 0 0 10px rgba(251, 245, 222, 0.08);
+    }
+    
+    .row:hover .bar.green {
+      box-shadow: 0 0 18px rgba(251, 245, 222, 0.3); /* 发光增强 */
+    }
+
+    .bar.red {
+      background: linear-gradient(90deg, var(--red-soft) 0%, var(--red) 82%);
+      box-shadow: 0 0 10px rgba(219, 65, 38, 0.12);
+    }
+
+    .row:hover .bar.red {
+      box-shadow: 0 0 18px rgba(219, 65, 38, 0.4); /* 发光增强 */
+    }
+
+    .outside-label {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: bold;
+      white-space: nowrap;
+      line-height: 1;
+      transition: all 0.3s ease;
+    }
+
+    .row:hover .outside-label {
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.6); /* 文字发光 */
+    }
+
+    .left-label {
+      right: calc(var(--bar-width) + 12px);
+      text-align: right;
+    }
+
+    .right-label {
+      left: calc(var(--bar-width) + 12px);
+      text-align: left;
+    }
+
+    .axis {
+      display: grid;
+      grid-template-columns: 120px 1fr 1fr;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--subtext);
+    }
+
+    .axis-left,
+    .axis-right {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1.5px solid var(--axis);
+      padding-top: 8px;
+    }
+
+    .axis-left {
+      flex-direction: row-reverse;
+      border-right: 2px solid var(--axis);
+    }
+
+    .x-title {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--text);
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 30px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .legend-color {
+      width: 30px;
+      height: 12px;
+      border-radius: 20px;
+    }
+
+    .legend-color.green {
+      background: linear-gradient(90deg, var(--cream-soft) 0%, var(--cream) 82%);
+    }
+
+    .legend-color.red {
+      background: linear-gradient(90deg, var(--red-soft) 0%, var(--red) 82%);
+    }
+
+    .source {
+      width: 100%;
+      margin-top: 30px;
+      font-size: 14px;
+      color: var(--subtext);
+      padding-left: 30px;
+      line-height: 1.7;
+    }
+
+    .source strong {
+      color: var(--text);
+      font-weight: bold;
+    }
+
+    @media (max-width: 760px) {
+      .container { padding: 24px 10px; }
+      h1 { font-size: 20px; }
+      .subtitle { font-size: 13px; margin-bottom: 30px; }
+      .chart { padding: 0; }
+      .row, .header, .axis { grid-template-columns: 76px 1fr 1fr; }
+      .rank { font-size: 12px; }
+      .outside-label { font-size: 12px; }
+      .legend { flex-direction: column; align-items: center; gap: 12px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>小红书中的鳌太线：风险叙事主导下的“双重表征”</h1>
+
+    <div class="subtitle">
+      风险/警示类词语在讨论中占据主导位置，景观/向往类词语则构成了另一种吸引性话语。
+    </div>
+
+    <div class="chart">
+      <div class="header">
+        <div></div>
+        <div class="header-left">景观 / 向往性词语</div>
+        <div class="header-right">风险 / 警示性词语</div>
+      </div>
+
+      <div id="rows"></div>
+
+      <div class="axis">
+        <div></div>
+        <div class="axis-left">
+          <span>0</span>
+          <span>50</span>
+          <span>100</span>
+          <span>150</span>
+        </div>
+        <div class="axis-right">
+          <span>0</span>
+          <span>50</span>
+          <span>100</span>
+          <span>150</span>
+        </div>
+      </div>
+
+      <div class="x-title">词频（出现次数）</div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item">
+        <span class="legend-color green"></span>
+        <span>景观 / 向往性词语</span>
+      </div>
+
+      <div class="legend-item">
+        <span class="legend-color red"></span>
+        <span>风险 / 警示性词语</span>
+      </div>
+    </div>
+
+    <div class="source">
+      <strong>数据来源：</strong>以“鳌太线”为关键词，前200条小红书帖文内容的整理与统计
+    </div>
+  </div>
+
+  <script>
+    const data = [
+      { rank: "第一组<br>对比", greenWord: "风景", greenValue: 30, redWord: "救援", redValue: 153 },
+      { rank: "第二组<br>对比", greenWord: "山脊", greenValue: 21, redWord: "装备", redValue: 99 },
+      { rank: "第三组<br>对比", greenWord: "打卡", greenValue: 7, redWord: "天气", redValue: 84 },
+      { rank: "第四组<br>对比", greenWord: "绝美", greenValue: 7, redWord: "危险", redValue: 79 },
+      { rank: "第五组<br>对比", greenWord: "云海", greenValue: 5, redWord: "失温", redValue: 72 },
+      { rank: "第六组<br>对比", greenWord: "草甸", greenValue: 3, redWord: "高反", redValue: 24 },
+      { rank: "第七组<br>对比", greenWord: "星空", greenValue: 2, redWord: "迷路", redValue: 15 },
+      { rank: "第八组<br>对比", greenWord: "日出", greenValue: 2, redWord: "劝退", redValue: 2 }
+    ];
+
+    const maxValue = 160;
+    const rows = document.getElementById("rows");
+
+    data.forEach(item => {
+      const greenWidth = item.greenValue / maxValue * 100;
+      const redWidth = item.redValue / maxValue * 100;
+
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const greenLabel = `${item.greenWord}（${item.greenValue}次）`;
+      const redLabel = `${item.redWord}（${item.redValue}次）`;
+
+      row.innerHTML = `
+        <div class="rank">${item.rank}</div>
+
+        <div class="left-side" style="--bar-width:${greenWidth}%;">
+          <span class="outside-label left-label">${greenLabel}</span>
+          <div class="bar green" style="width:${greenWidth}%;"></div>
+        </div>
+
+        <div class="right-side" style="--bar-width:${redWidth}%;">
+          <div class="bar red" style="width:${redWidth}%;"></div>
+          <span class="outside-label right-label">${redLabel}</span>
+        </div>
+      `;
+
+      rows.appendChild(row);
+    });
+  </script>
+</body>
+</html>

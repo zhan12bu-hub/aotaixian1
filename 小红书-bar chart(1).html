@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>风险提醒与风景想象并存</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #1C2938;
+      --text: #ffffff;
+      --subtext: rgba(203, 213, 225, 0.85);
+      --axis: rgba(203, 213, 225, 0.4);
+      --axis-soft: rgba(203, 213, 225, 0.18);
+
+      --red: #db4126;
+      --red-soft: rgba(219, 65, 38, 0.24);
+
+      --cream: #FBF5DE;
+      --cream-soft: rgba(251, 245, 222, 0.22);
+
+      --label-width: 80px;
+      --axis-height: 40px;
+      --axis-line: 1.5px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+    }
+
+    .container {
+      width: 1220px;
+      max-width: 96vw;
+      margin: 0 auto;
+      padding: 40px 20px 40px;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      text-align: center;
+      font-size: 28px;
+      line-height: 1.3;
+      font-weight: bold;
+      color: var(--text);
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      margin: 0 auto 40px;
+      max-width: 1080px;
+      text-align: center;
+      font-size: 16px;
+      line-height: 1.8;
+      color: var(--subtext);
+    }
+
+    .chart-area {
+      width: 100%;
+      padding: 0 10px 0 0;
+    }
+
+    .chart {
+      display: grid;
+      grid-template-columns: 60px 1fr;
+      column-gap: 18px;
+      align-items: stretch;
+    }
+
+    .y-title {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--text);
+      letter-spacing: 2px;
+    }
+
+    .plot {
+      position: relative;
+      padding-bottom: var(--axis-height);
+    }
+
+    .plot::before {
+      content: "";
+      position: absolute;
+      left: var(--label-width);
+      top: 0;
+      bottom: var(--axis-height);
+      width: var(--axis-line);
+      background: var(--axis);
+      z-index: 2;
+    }
+
+    .rows {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 💡 悬停交互：聚光灯效果设置 */
+    #rows:hover .row {
+      opacity: 0.35;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: var(--label-width) 1fr;
+      align-items: center;
+      min-height: 36px;
+      margin-bottom: 8px;
+      transition: all 0.4s ease;
+      border-radius: 6px;
+      padding: 2px 0; /* 为了悬停时的背景颜色留一点呼吸空间 */
+    }
+
+    #rows .row:hover {
+      opacity: 1;
+      background-color: rgba(255, 255, 255, 0.04);
+      transform: scale(1.01);
+    }
+
+    .keyword {
+      text-align: right;
+      padding-right: 16px;
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--text);
+      line-height: 1;
+      white-space: nowrap;
+      transition: all 0.3s ease;
+    }
+
+    .row:hover .keyword {
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+    }
+
+    .bar-wrap {
+      position: relative;
+      height: 24px;
+      display: flex;
+      align-items: center;
+    }
+
+    .bar {
+      height: 20px;
+      min-width: 2px;
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+
+    .row:hover .bar {
+      filter: brightness(1.2);
+    }
+
+    .bar.red {
+      background: linear-gradient(90deg, var(--red-soft) 0%, var(--red) 82%);
+      box-shadow: 0 0 10px rgba(219, 65, 38, 0.12);
+    }
+
+    .row:hover .bar.red {
+      box-shadow: 0 0 18px rgba(219, 65, 38, 0.4);
+    }
+
+    .bar.green {
+      background: linear-gradient(90deg, var(--cream-soft) 0%, var(--cream) 82%);
+      box-shadow: 0 0 10px rgba(251, 245, 222, 0.08);
+    }
+
+    .row:hover .bar.green {
+      box-shadow: 0 0 18px rgba(251, 245, 222, 0.3);
+    }
+
+    .value {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      margin-left: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--text);
+      line-height: 1;
+      white-space: nowrap;
+      transition: all 0.3s ease;
+    }
+
+    .row:hover .value {
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+    }
+
+    .x-axis {
+      position: absolute;
+      left: var(--label-width);
+      right: 0;
+      bottom: 0;
+      height: var(--axis-height);
+      border-top: var(--axis-line) solid var(--axis);
+    }
+
+    .tick {
+      position: absolute;
+      top: 0;
+      height: 8px;
+      border-left: var(--axis-line) solid var(--axis);
+      transform: translateX(-50%);
+    }
+
+    .tick span {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      font-weight: normal;
+      color: var(--subtext);
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .tick.zero {
+      left: 0 !important;
+      transform: none;
+    }
+
+    .tick.zero span {
+      left: 0;
+      transform: translateX(-50%);
+    }
+
+    .x-label {
+      width: calc(100% - var(--label-width));
+      margin-left: var(--label-width);
+      margin-top: 10px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .legend {
+      position: absolute;
+      right: 40px;
+      bottom: 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 14px;
+      font-weight: normal;
+      color: var(--text);
+      z-index: 3;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .legend-color {
+      width: 30px;
+      height: 12px;
+      border-radius: 20px;
+      flex-shrink: 0;
+    }
+
+    .legend-color.red {
+      background: linear-gradient(90deg, var(--red-soft) 0%, var(--red) 82%);
+    }
+
+    .legend-color.green {
+      background: linear-gradient(90deg, var(--cream-soft) 0%, var(--cream) 82%);
+    }
+
+    .source {
+      margin-top: 30px;
+      padding-left: 100px;
+      font-size: 14px;
+      color: var(--subtext);
+      line-height: 1.7;
+    }
+
+    .source strong {
+      color: var(--text);
+      font-weight: bold;
+    }
+
+    @media (max-width: 900px) {
+      :root { --label-width: 58px; --axis-height: 40px; }
+      .container { padding: 24px 10px; }
+      h1 { font-size: 20px; }
+      .subtitle { font-size: 13px; margin-bottom: 24px; }
+      .chart { grid-template-columns: 30px 1fr; column-gap: 10px; }
+      .y-title { font-size: 14px; }
+      .row { min-height: 28px; margin-bottom: 8px; }
+      .keyword { font-size: 12px; padding-right: 10px; }
+      .bar-wrap { height: 18px; }
+      .bar { height: 14px; }
+      .value { font-size: 12px; margin-left: 8px; }
+      .tick span { font-size: 12px; }
+      .x-label { font-size: 14px; }
+      .legend { position: static; margin-top: 18px; align-items: flex-start; font-size: 13px; }
+      .legend-color { width: 24px; height: 10px; }
+      .source { padding-left: 0; font-size: 13px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <h1>风险提醒与风景想象并存</h1>
+
+    <div class="subtitle">
+      小红书相关内容中，“救援”“装备”“天气”“危险”“失温”等风险/警示词更高频；与此同时，“风景”“山脊”“打卡”“绝美”“云海”等景观/向往词也持续出现。风险更强、风景仍在。
+    </div>
+
+    <section class="chart-area">
+      <div class="chart">
+        <div class="y-title">关键词</div>
+
+        <div>
+          <div class="plot">
+            <div class="rows" id="rows"></div>
+
+            <div class="x-axis">
+              <div class="tick zero" style="left:0%;">
+                <span>0</span>
+              </div>
+              <div class="tick" style="left:12.5%;">
+                <span>20</span>
+              </div>
+              <div class="tick" style="left:25%;">
+                <span>40</span>
+              </div>
+              <div class="tick" style="left:37.5%;">
+                <span>60</span>
+              </div>
+              <div class="tick" style="left:50%;">
+                <span>80</span>
+              </div>
+              <div class="tick" style="left:62.5%;">
+                <span>100</span>
+              </div>
+              <div class="tick" style="left:75%;">
+                <span>120</span>
+              </div>
+              <div class="tick" style="left:87.5%;">
+                <span>140</span>
+              </div>
+              <div class="tick" style="left:100%;">
+                <span>160</span>
+              </div>
+            </div>
+
+            <div class="legend">
+              <div class="legend-item">
+                <span class="legend-color red"></span>
+                <span>风险 / 警示</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color green"></span>
+                <span>景观 / 向往</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="x-label">词频（出现次数）</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="source">
+      <strong>数据来源：</strong>以“鳌太线”为关键词，前200条小红书帖文内容的整理与统计
+    </div>
+  </main>
+
+  <script>
+    const data = [
+      { word: "救援", value: 153, type: "red" },
+      { word: "装备", value: 99, type: "red" },
+      { word: "天气", value: 84, type: "red" },
+      { word: "危险", value: 79, type: "red" },
+      { word: "失温", value: 72, type: "red" },
+      { word: "风景", value: 30, type: "green" },
+      { word: "高反", value: 24, type: "red" },
+      { word: "山脊", value: 21, type: "green" },
+      { word: "迷路", value: 15, type: "red" },
+      { word: "打卡", value: 7, type: "green" },
+      { word: "绝美", value: 7, type: "green" },
+      { word: "云海", value: 5, type: "green" },
+      { word: "草甸", value: 3, type: "green" },
+      { word: "劝退", value: 2, type: "red" },
+      { word: "星空", value: 2, type: "green" },
+      { word: "日出", value: 2, type: "green" }
+    ];
+
+    const maxValue = 160;
+    const rows = document.getElementById("rows");
+
+    data.forEach(item => {
+      const width = (item.value / maxValue) * 100;
+
+      const row = document.createElement("div");
+      row.className = "row";
+
+      row.innerHTML = `
+        <div class="keyword">${item.word}</div>
+        <div class="bar-wrap">
+          <div class="bar ${item.type}" style="width:${width}%;"></div>
+          <span class="value" style="left:calc(${width}% + 0px);">${item.value}</span>
+        </div>
+      `;
+
+      rows.appendChild(row);
+    });
+  </script>
+</body>
+</html>
